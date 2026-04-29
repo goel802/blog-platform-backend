@@ -11,7 +11,31 @@ const PORT = process.env.PORT ?? 3000;
 
 // app.use(cors({ origin: process.env.FRONTEND_URL ??  'https://marign-blog-gxriebai2-ashus-projects-dc9e76e4.vercel.app/', credentials: true }));
 app.use(cors({
-  origin: [process.env.FRONTEND_URL || "http://localhost:5173"],
+  origin: (origin, callback) => {
+    const allowed = [
+      'https://blog-margin.vercel.app',
+      'http://localhost:5173',
+    ];
+    
+    const isAllowed = () => {
+      // Allow requests with no origin (like mobile apps or Postman)
+      if (!origin) return true;
+      
+      // Allow explicitly allowed domains
+      if (allowed.includes(origin)) return true;
+      
+      // Allow any Vercel preview deployments for your project
+      if (origin.endsWith('.vercel.app') && !allowed.includes(origin)) return true;
+      
+      return false;
+    };
+    
+    if (isAllowed()) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(express.json());
