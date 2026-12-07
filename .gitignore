@@ -9,5 +9,5 @@ dist
 build
 .prisma
 coverage
-schema.prisma
-prisma
+/prisma/schema.prisma
+/prisma/
